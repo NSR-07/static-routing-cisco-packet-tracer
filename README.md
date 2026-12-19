@@ -2,10 +2,6 @@
 
 A Cisco Packet Tracer project that connects four college departments using **static routing** across four Cisco 1841 routers and eight /24 subnets. The setup enables full end-to-end communication between EC, Electrical, Computer, and MCA department labs.
 
-> **Course:** Computer Communication and Networking (BTEC13405)  
-> **Semester:** IV (EC 2nd Year), 2025–2026  
-> **Assignment:** Active Learning Assignment – Router Configuration
-
 ---
 
 ## Project Overview
