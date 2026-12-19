@@ -1,6 +1,6 @@
 # Static Routing for Multi-Department Network (Cisco Packet Tracer)
 
-A Cisco Packet Tracer project that connects four college departments using **static routing** across four Cisco 1841 routers and eight /24 subnets. The network enables full end-to-end communication between EC, Electrical, Computer, and MCA department labs.
+A Cisco Packet Tracer project that connects four college departments using **static routing** across four Cisco 1841 routers and eight /24 subnets. The setup enables full end-to-end communication between EC, Electrical, Computer, and MCA department labs.
 
 > **Course:** Computer Communication and Networking (BTEC13405)  
 > **Semester:** IV (EC 2nd Year), 2025–2026  
@@ -8,148 +8,116 @@ A Cisco Packet Tracer project that connects four college departments using **sta
 
 ---
 
-## Table of Contents
+## Project Overview
 
-- [Overview](#overview)
-- [Network Topology](#network-topology)
-- [Subnet Addressing Plan](#subnet-addressing-plan)
-- [Router Interface Configuration](#router-interface-configuration)
-- [Static Routing Tables](#static-routing-tables)
-- [How to Run](#how-to-run)
-- [Verification](#verification)
-- [Repository Structure](#repository-structure)
-- [Requirements](#requirements)
-- [Applications](#applications)
-- [Conclusion](#conclusion)
-
----
-
-## Overview
-
-**Routing** is the process of selecting the best path for data packets to travel from a source to a destination across one or more networks using routers.
-
-This project demonstrates:
-
-- **Packet forwarding** – routers examine the destination IP of each packet and forward it to the correct outgoing interface.
-- **Routing tables** – each router stores information about known networks and the next-hop address for each destination.
-- **Inter-network communication** – enables communication between different subnets that are not directly connected.
-
-### Static vs. Dynamic Routing
-
-| Static Routing (used in this project) | Dynamic Routing |
+| Item | Details |
 |---|---|
-| Manually configured by the administrator | Routes learned automatically |
-| No routing protocol overhead | Routers exchange info with neighbours |
-| Predictable for small networks | Auto-adapts to topology changes |
-| Does not auto-adapt to changes | Examples: RIP, OSPF, EIGRP, BGP |
-| Command: `ip route <network> <mask> <next-hop>` | Suitable for large, complex networks |
+| Project title | Static Routing for Multi-Department Network |
+| Tool | Cisco Packet Tracer (8.x recommended) |
+| Routing type | Static routing (`ip route`) |
+| Routers | 4 × Cisco 1841 |
+| Departments | EC, Electrical, Computer, MCA |
+| LAN subnets | 8 × /24 |
+| WAN links | 3 (serial) |
+| Goal | Full inter-department connectivity across all subnets |
+
+### What is Routing?
+
+| Concept | Description |
+|---|---|
+| Routing | Selecting the best path for packets to travel from source to destination across networks. |
+| Packet forwarding | Router checks destination IP and forwards packet to the correct outgoing interface. |
+| Routing table | Stores known networks and next-hop information. |
+| Static routing | Routes are manually configured by admin; predictable for small networks. |
+
+### Static vs Dynamic Routing
+
+| Feature | Static Routing (Used) | Dynamic Routing |
+|---|---|---|
+| Configuration | Manual (`ip route`) | Learned automatically via protocols |
+| Overhead | No protocol overhead | Routing updates consume bandwidth |
+| Adaptability | No auto change on failure | Adapts to topology changes |
+| Best for | Small/stable networks | Large/complex networks |
+| Examples | This project | RIP, OSPF, EIGRP, BGP |
 
 ---
 
 ## Network Topology
 
-The network uses a **linear WAN backbone** connecting four department routers in series. Each department router serves two LAN subnets (UG/PG labs or Phase 1/Phase 2).
+![Network Topology](images/network-topology.png)
 
-| Department | Router | WAN Link(s) | LAN A | LAN B |
+### Topology Summary
+
+| Department | Router | LAN A (Subnet) | LAN B (Subnet) | WAN IP(s) |
 |---|---|---|---|---|
-| EC Department | Router0 | 11.0.0.2 | 192.168.1.x (UG Lab) | 192.168.5.x (PG Lab) |
-| Electrical Department | Router1 | 11.0.0.3 / 12.0.0.2 | 192.168.2.x (UG Lab) | 192.168.6.x (PG Lab) |
-| Computer Department | Router2 | 12.0.0.3 / 13.0.0.2 | 192.168.3.x (Phase 1) | 192.168.7.x (Phase 2) |
-| MCA Department | Router3 | 13.0.0.3 | 192.168.4.x (Phase 1) | 192.168.8.x (Phase 2) |
-
-**Summary:** 4 departments · 4 Cisco 1841 routers · 8 LAN subnets (/24) · 3 WAN links.
-
-### Topology / Project Screenshots
-
-![Screenshot 1](images/screenshot-01.png)
-
-![Screenshot 2](images/screenshot-02.png)
-
-![Screenshot 3](images/screenshot-03.png)
-
-![Screenshot 4](images/screenshot-04.png)
-
-![Screenshot 5](images/screenshot-05.png)
-
-![Screenshot 6](images/screenshot-06.png)
-
-![Screenshot 7](images/screenshot-07.png)
-
-![Screenshot 8](images/screenshot-08.png)
-
-![Screenshot 9](images/screenshot-09.png)
-
-![Screenshot 10](images/screenshot-10.png)
-
-![Screenshot 11](images/screenshot-11.png)
-
-![Screenshot 12](images/screenshot-12.png)
-
-![Screenshot 13](images/screenshot-13.png)
+| EC Department | Router0 | 192.168.1.0/24 (UG Lab) | 192.168.5.0/24 (PG Lab) | 11.0.0.2 |
+| Electrical Department | Router1 | 192.168.2.0/24 (UG Lab) | 192.168.6.0/24 (PG Lab) | 11.0.0.3, 12.0.0.2 |
+| Computer Department | Router2 | 192.168.3.0/24 (Phase 1) | 192.168.7.0/24 (Phase 2) | 12.0.0.3, 13.0.0.2 |
+| MCA Department | Router3 | 192.168.4.0/24 (Phase 1) | 192.168.8.0/24 (Phase 2) | 13.0.0.3 |
 
 ---
 
-## Subnet Addressing Plan
+## IP Addressing / Subnet Plan
 
-**Mask:** `/24` = `255.255.255.0` (254 usable hosts per subnet, satisfying the >200 host requirement).
+**Subnet mask (LAN):** `255.255.255.0` (`/24`) — 254 usable hosts per subnet.
 
-| # | Subnet Name | Network Address | Subnet Mask | Host Range | Broadcast |
-|---|---|---|---|---|---|
-| 1 | EC – UG Lab | 192.168.1.0 | 255.255.255.0 | 192.168.1.1 – 192.168.1.254 | 192.168.1.255 |
-| 2 | EC – PG Lab | 192.168.5.0 | 255.255.255.0 | 192.168.5.1 – 192.168.5.254 | 192.168.5.255 |
-| 3 | Electrical – UG Lab | 192.168.2.0 | 255.255.255.0 | 192.168.2.1 – 192.168.2.254 | 192.168.2.255 |
-| 4 | Electrical – PG Lab | 192.168.6.0 | 255.255.255.0 | 192.168.6.1 – 192.168.6.254 | 192.168.6.255 |
-| 5 | Computer – Phase 1 | 192.168.3.0 | 255.255.255.0 | 192.168.3.1 – 192.168.3.254 | 192.168.3.255 |
-| 6 | Computer – Phase 2 | 192.168.7.0 | 255.255.255.0 | 192.168.7.1 – 192.168.7.254 | 192.168.7.255 |
-| 7 | MCA – Phase 1 | 192.168.4.0 | 255.255.255.0 | 192.168.4.1 – 192.168.4.254 | 192.168.4.255 |
-| 8 | MCA – Phase 2 | 192.168.8.0 | 255.255.255.0 | 192.168.8.1 – 192.168.8.254 | 192.168.8.255 |
-| 9 | R0 ↔ R1 (WAN) | 11.0.0.0 | 255.0.0.0 | 11.0.0.1 – 11.255.255.254 | 11.255.255.255 |
-| 10 | R1 ↔ R2 (WAN) | 12.0.0.0 | 255.0.0.0 | 12.0.0.1 – 12.255.255.254 | 12.255.255.255 |
-| 11 | R2 ↔ R3 (WAN) | 13.0.0.0 | 255.0.0.0 | 13.0.0.1 – 13.255.255.254 | 13.255.255.255 |
+| # | Subnet Name | Network | Mask | Gateway (Router) | Host Range | Broadcast |
+|---:|---|---|---|---|---|---|
+| 1 | EC – UG Lab | 192.168.1.0 | 255.255.255.0 | 192.168.1.1 | 192.168.1.1 – 192.168.1.254 | 192.168.1.255 |
+| 2 | EC – PG Lab | 192.168.5.0 | 255.255.255.0 | 192.168.5.1 | 192.168.5.1 – 192.168.5.254 | 192.168.5.255 |
+| 3 | Electrical – UG Lab | 192.168.2.0 | 255.255.255.0 | 192.168.2.1 | 192.168.2.1 – 192.168.2.254 | 192.168.2.255 |
+| 4 | Electrical – PG Lab | 192.168.6.0 | 255.255.255.0 | 192.168.6.1 | 192.168.6.1 – 192.168.6.254 | 192.168.6.255 |
+| 5 | Computer – Phase 1 | 192.168.3.0 | 255.255.255.0 | 192.168.3.1 | 192.168.3.1 – 192.168.3.254 | 192.168.3.255 |
+| 6 | Computer – Phase 2 | 192.168.7.0 | 255.255.255.0 | 192.168.7.1 | 192.168.7.1 – 192.168.7.254 | 192.168.7.255 |
+| 7 | MCA – Phase 1 | 192.168.4.0 | 255.255.255.0 | 192.168.4.1 | 192.168.4.1 – 192.168.4.254 | 192.168.4.255 |
+| 8 | MCA – Phase 2 | 192.168.8.0 | 255.255.255.0 | 192.168.8.1 | 192.168.8.1 – 192.168.8.254 | 192.168.8.255 |
+| 9 | R0 ↔ R1 (WAN) | 11.0.0.0 | 255.0.0.0 | - | 11.0.0.1 – 11.255.255.254 | 11.255.255.255 |
+| 10 | R1 ↔ R2 (WAN) | 12.0.0.0 | 255.0.0.0 | - | 12.0.0.1 – 12.255.255.254 | 12.255.255.255 |
+| 11 | R2 ↔ R3 (WAN) | 13.0.0.0 | 255.0.0.0 | - | 13.0.0.1 – 13.255.255.254 | 13.255.255.255 |
 
 ---
 
 ## Router Interface Configuration
 
-### Router0 – EC Department (WAN: 11.0.0.2)
+### Router0 – EC Department
 
 | Interface | IP Address | Subnet Mask | Connected To |
 |---|---|---|---|
-| Fa0/0 | 192.168.1.1 | 255.255.255.0 | UG Lab – EC |
-| Fa1/0 | 192.168.5.1 | 255.255.255.0 | PG Lab – EC |
-| Serial | 11.0.0.2 | 255.0.0.0 | Link to Router1 |
+| Fa0/0 | 192.168.1.1 | 255.255.255.0 | EC UG Lab |
+| Fa1/0 | 192.168.5.1 | 255.255.255.0 | EC PG Lab |
+| Serial (WAN) | 11.0.0.2 | 255.0.0.0 | Router1 |
 
-### Router1 – Electrical Department (WAN: 11.0.0.3 / 12.0.0.2)
-
-| Interface | IP Address | Subnet Mask | Connected To |
-|---|---|---|---|
-| Fa0/0 | 192.168.2.1 | 255.255.255.0 | UG Lab – Electrical |
-| Fa1/0 | 192.168.6.1 | 255.255.255.0 | PG Lab – Electrical |
-| Serial WAN1 | 11.0.0.3 | 255.0.0.0 | From Router0 |
-| Serial WAN2 | 12.0.0.2 | 255.0.0.0 | To Router2 |
-
-### Router2 – Computer Department (WAN: 12.0.0.3 / 13.0.0.2)
+### Router1 – Electrical Department
 
 | Interface | IP Address | Subnet Mask | Connected To |
 |---|---|---|---|
-| Fa0/0 | 192.168.3.1 | 255.255.255.0 | CO Phase 1 |
-| Fa1/0 | 192.168.7.1 | 255.255.255.0 | CO Phase 2 |
-| Serial WAN1 | 12.0.0.3 | 255.0.0.0 | From Router1 |
-| Serial WAN2 | 13.0.0.2 | 255.0.0.0 | To Router3 |
+| Fa0/0 | 192.168.2.1 | 255.255.255.0 | Electrical UG Lab |
+| Fa1/0 | 192.168.6.1 | 255.255.255.0 | Electrical PG Lab |
+| Serial (WAN1) | 11.0.0.3 | 255.0.0.0 | Router0 |
+| Serial (WAN2) | 12.0.0.2 | 255.0.0.0 | Router2 |
 
-### Router3 – MCA Department (WAN: 13.0.0.3)
+### Router2 – Computer Department
+
+| Interface | IP Address | Subnet Mask | Connected To |
+|---|---|---|---|
+| Fa0/0 | 192.168.3.1 | 255.255.255.0 | Computer Phase 1 |
+| Fa1/0 | 192.168.7.1 | 255.255.255.0 | Computer Phase 2 |
+| Serial (WAN1) | 12.0.0.3 | 255.0.0.0 | Router1 |
+| Serial (WAN2) | 13.0.0.2 | 255.0.0.0 | Router3 |
+
+### Router3 – MCA Department
 
 | Interface | IP Address | Subnet Mask | Connected To |
 |---|---|---|---|
 | Fa0/0 | 192.168.4.1 | 255.255.255.0 | MCA Phase 1 |
 | Fa1/0 | 192.168.8.1 | 255.255.255.0 | MCA Phase 2 |
-| Serial | 13.0.0.3 | 255.0.0.0 | From Router2 |
+| Serial (WAN) | 13.0.0.3 | 255.0.0.0 | Router2 |
 
 ---
 
-## Static Routing Tables
+## Static Routing Configuration
 
-Static routes are configured using:
+**Command format:**
 
 ```cisco
 ip route <destination-network> <subnet-mask> <next-hop>
@@ -157,91 +125,91 @@ ip route <destination-network> <subnet-mask> <next-hop>
 
 ### Router0 – Static Routes
 
-| Destination | Mask | Next Hop |
-|---|---|---|
-| 192.168.2.0 | 255.255.255.0 | 11.0.0.3 |
-| 192.168.3.0 | 255.255.255.0 | 11.0.0.3 |
-| 192.168.4.0 | 255.255.255.0 | 11.0.0.3 |
-| 12.0.0.0 | 255.0.0.0 | 11.0.0.3 |
-| 13.0.0.0 | 255.0.0.0 | 11.0.0.3 |
-| 192.168.6.0 | 255.255.255.0 | 11.0.0.3 |
-| 192.168.7.0 | 255.255.255.0 | 11.0.0.3 |
-| 192.168.8.0 | 255.255.255.0 | 11.0.0.3 |
+| Destination Network | Mask | Next Hop | Purpose |
+|---|---|---|---|
+| 192.168.2.0 | 255.255.255.0 | 11.0.0.3 | Reach Electrical UG Lab |
+| 192.168.6.0 | 255.255.255.0 | 11.0.0.3 | Reach Electrical PG Lab |
+| 192.168.3.0 | 255.255.255.0 | 11.0.0.3 | Reach Computer Phase 1 |
+| 192.168.7.0 | 255.255.255.0 | 11.0.0.3 | Reach Computer Phase 2 |
+| 192.168.4.0 | 255.255.255.0 | 11.0.0.3 | Reach MCA Phase 1 |
+| 192.168.8.0 | 255.255.255.0 | 11.0.0.3 | Reach MCA Phase 2 |
+| 12.0.0.0 | 255.0.0.0 | 11.0.0.3 | Reach R1–R2 WAN |
+| 13.0.0.0 | 255.0.0.0 | 11.0.0.3 | Reach R2–R3 WAN |
 
 ### Router1 – Static Routes
 
-| Destination | Mask | Next Hop |
-|---|---|---|
-| 192.168.1.0 | 255.255.255.0 | 11.0.0.2 |
-| 192.168.3.0 | 255.255.255.0 | 12.0.0.3 |
-| 192.168.4.0 | 255.255.255.0 | 12.0.0.3 |
-| 13.0.0.0 | 255.0.0.0 | 12.0.0.3 |
-| 192.168.5.0 | 255.255.255.0 | 11.0.0.2 |
-| 192.168.7.0 | 255.255.255.0 | 12.0.0.3 |
-| 192.168.8.0 | 255.255.255.0 | 12.0.0.3 |
+| Destination Network | Mask | Next Hop | Purpose |
+|---|---|---|---|
+| 192.168.1.0 | 255.255.255.0 | 11.0.0.2 | Reach EC UG Lab |
+| 192.168.5.0 | 255.255.255.0 | 11.0.0.2 | Reach EC PG Lab |
+| 192.168.3.0 | 255.255.255.0 | 12.0.0.3 | Reach Computer Phase 1 |
+| 192.168.7.0 | 255.255.255.0 | 12.0.0.3 | Reach Computer Phase 2 |
+| 192.168.4.0 | 255.255.255.0 | 12.0.0.3 | Reach MCA Phase 1 |
+| 192.168.8.0 | 255.255.255.0 | 12.0.0.3 | Reach MCA Phase 2 |
+| 13.0.0.0 | 255.0.0.0 | 12.0.0.3 | Reach R2–R3 WAN |
 
 ### Router2 – Static Routes
 
-| Destination | Mask | Next Hop |
-|---|---|---|
-| 192.168.2.0 | 255.255.255.0 | 12.0.0.2 |
-| 192.168.1.0 | 255.255.255.0 | 12.0.0.2 |
-| 192.168.4.0 | 255.255.255.0 | 13.0.0.3 |
-| 11.0.0.0 | 255.0.0.0 | 12.0.0.2 |
-| 192.168.5.0 | 255.255.255.0 | 12.0.0.2 |
-| 192.168.6.0 | 255.255.255.0 | 12.0.0.2 |
-| 192.168.8.0 | 255.255.255.0 | 13.0.0.3 |
+| Destination Network | Mask | Next Hop | Purpose |
+|---|---|---|---|
+| 192.168.1.0 | 255.255.255.0 | 12.0.0.2 | Reach EC UG Lab |
+| 192.168.5.0 | 255.255.255.0 | 12.0.0.2 | Reach EC PG Lab |
+| 192.168.2.0 | 255.255.255.0 | 12.0.0.2 | Reach Electrical UG Lab |
+| 192.168.6.0 | 255.255.255.0 | 12.0.0.2 | Reach Electrical PG Lab |
+| 192.168.4.0 | 255.255.255.0 | 13.0.0.3 | Reach MCA Phase 1 |
+| 192.168.8.0 | 255.255.255.0 | 13.0.0.3 | Reach MCA Phase 2 |
+| 11.0.0.0 | 255.0.0.0 | 12.0.0.2 | Reach R0–R1 WAN |
 
 ### Router3 – Static Routes
 
-| Destination | Mask | Next Hop |
+| Destination Network | Mask | Next Hop | Purpose |
+|---|---|---|---|
+| 192.168.1.0 | 255.255.255.0 | 13.0.0.2 | Reach EC UG Lab |
+| 192.168.5.0 | 255.255.255.0 | 13.0.0.2 | Reach EC PG Lab |
+| 192.168.2.0 | 255.255.255.0 | 13.0.0.2 | Reach Electrical UG Lab |
+| 192.168.6.0 | 255.255.255.0 | 13.0.0.2 | Reach Electrical PG Lab |
+| 192.168.3.0 | 255.255.255.0 | 13.0.0.2 | Reach Computer Phase 1 |
+| 192.168.7.0 | 255.255.255.0 | 13.0.0.2 | Reach Computer Phase 2 |
+| 11.0.0.0 | 255.0.0.0 | 12.0.0.2 | Reach R0–R1 WAN |
+| 12.0.0.0 | 255.0.0.0 | 13.0.0.2 | Reach R1–R2 WAN |
+
+---
+
+## Verification (Ping Test)
+
+![Ping Output](images/ping-output.png)
+
+### Sample Connectivity Tests
+
+| Source | Destination | Expected Result |
 |---|---|---|
-| 192.168.3.0 | 255.255.255.0 | 13.0.0.2 |
-| 192.168.2.0 | 255.255.255.0 | 13.0.0.2 |
-| 192.168.1.0 | 255.255.255.0 | 13.0.0.2 |
-| 11.0.0.0 | 255.0.0.0 | 12.0.0.2 |
-| 12.0.0.0 | 255.0.0.0 | 13.0.0.2 |
-| 192.168.5.0 | 255.255.255.0 | 13.0.0.2 |
-| 192.168.7.0 | 255.255.255.0 | 13.0.0.2 |
+| EC UG Lab (192.168.1.x) | Electrical UG Lab (192.168.2.x) | Success |
+| EC UG Lab (192.168.1.x) | Computer Phase 1 (192.168.3.x) | Success |
+| EC UG Lab (192.168.1.x) | MCA Phase 1 (192.168.4.x) | Success |
+| Electrical PG Lab (192.168.6.x) | MCA Phase 2 (192.168.8.x) | Success |
+| Computer Phase 2 (192.168.7.x) | EC PG Lab (192.168.5.x) | Success |
+
+### Useful Verification Commands
+
+```cisco
+enable
+show ip interface brief
+show ip route
+ping <destination-ip>
+tracert <destination-ip>
+```
 
 ---
 
 ## How to Run
 
-1. Install **Cisco Packet Tracer** (version 8.x recommended). See [REQUIREMENTS.md](REQUIREMENTS.md).
-2. Clone or download this repository.
-3. Open `Static_Routing_4_Departments.pkt` (or `2.pkt`) in Cisco Packet Tracer.
-4. Wait for the devices to initialize (link lights turn green).
-5. Use a PC in any department to **ping** a PC in another department to verify connectivity.
-
-Example (from a PC in EC UG Lab `192.168.1.x`):
-
-```text
-ping 192.168.4.2
-```
-
-To inspect routes on a router, open the router CLI and run:
-
-```cisco
-enable
-show ip route
-show ip interface brief
-```
-
----
-
-## Verification
-
-Connectivity was verified using ICMP ping tests between departments:
-
-- EC ↔ Electrical
-- EC ↔ Computer
-- EC ↔ MCA
-- Electrical ↔ Computer
-- Electrical ↔ MCA
-- Computer ↔ MCA
-
-End-to-end ping tests confirmed successful inter-department communication across all 8 subnets.
+| Step | Action |
+|---:|---|
+| 1 | Install Cisco Packet Tracer 8.x (see `REQUIREMENTS.md`). |
+| 2 | Download/clone this repository. |
+| 3 | Open `Static_Routing_4_Departments.pkt` (or `2.pkt`) in Cisco Packet Tracer. |
+| 4 | Wait for links/devices to come up (green indicators). |
+| 5 | Ping from one department PC to another department PC to verify connectivity. |
 
 ---
 
@@ -249,50 +217,30 @@ End-to-end ping tests confirmed successful inter-department communication across
 
 ```text
 .
-├── README.md                              # Project documentation (this file)
-├── REQUIREMENTS.md                        # Software and system requirements
+├── README.md                              # Project documentation
+├── REQUIREMENTS.md                        # Software/system requirements
 ├── Static_Routing_4_Departments.pkt       # Cisco Packet Tracer project file
 ├── 2.pkt                                  # Original Packet Tracer file
 └── images/
-    ├── screenshot-01.png                  # Project screenshots / topology / results
-    ├── ...
-    └── screenshot-13.png
+    ├── network-topology.png               # Network topology screenshot
+    └── ping-output.png                    # Ping/verification output screenshot
 ```
 
----
+## Files
 
-## Requirements
-
-See [REQUIREMENTS.md](REQUIREMENTS.md) for full details.
-
-- Cisco Packet Tracer 8.x (or compatible)
-- Windows / Linux / macOS (per Packet Tracer support)
-- Basic knowledge of IP addressing and Cisco IOS CLI
-
----
-
-## Applications
-
-| Area | How routing is used |
+| File | Description |
 |---|---|
-| Enterprise networks | Multi-router setups connect departments using static/dynamic routing |
-| Internet (BGP) | BGP connects thousands of ISP networks worldwide |
-| Campus networks | Labs, hostels & admin segmented into subnets – like this project |
-| Hospital networks | ICU, labs, admin kept in separate subnets for security |
-| Cloud & data centers | Route traffic to the correct server farm across global infrastructure |
-| VPN / Security | Encrypted tunnels route traffic between remote users & corporate nets |
+| `Static_Routing_4_Departments.pkt` | Main Packet Tracer project file |
+| `2.pkt` | Original Packet Tracer file |
+| `README.md` | Project documentation |
+| `REQUIREMENTS.md` | Requirements and setup notes |
+| `images/network-topology.png` | Network topology image |
+| `images/ping-output.png` | Ping/CLI output image |
 
 ---
 
-## Conclusion
+## Result
 
-- Built a 4-router, 8-subnet (/24) network in Cisco Packet Tracer.
-- Applied /24 subnetting (255.255.255.0) providing 254 usable hosts per subnet (>200 host requirement).
-- Configured static routes manually on all 4 routers for full inter-department connectivity.
-- Verified connectivity with ping tests between EC, Electrical, Computer, and MCA departments.
-
----
-
-## License
-
-This project is shared for academic/educational purposes. You may reuse it with attribution.
+- Built a 4-router, 8-subnet static routing network in Cisco Packet Tracer.
+- Configured interfaces and next-hop static routes on all routers.
+- Verified successful inter-department communication using ping tests.
