@@ -1,0 +1,19 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# PowerPoint temp files
+~$*.pptx
+~$*.docx
+
+# Very large source presentations (keep PDFs instead)
+Routing_Project_Presentation.pptx
+
+# Python cache (if any scripts added later)
+__pycache__/
+*.pyc
